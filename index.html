@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AirScript — AI Air Writing</title>
+  
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <!-- Tesseract.js for OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Camera feed (hidden behind canvas) -->
+    <video class="input-video" id="inputVideo" autoplay playsinline></video>
+    
+    <!-- Video visual output -->
+    <canvas class="output-canvas" id="outputCanvas" width="1280" height="720"></canvas>
+    
+    <!-- Drawing pad for OCR (hidden, used just for extracting dark text on white bg) -->
+    <canvas class="ocr-canvas" id="ocrCanvas" width="1280" height="720"></canvas>
+
+    <!-- Overlay UI -->
+    <div class="ui-layer">
+      
+      <!-- Top Bar -->
+      <header class="header glass-panel">
+        <div class="header-main">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" class="logo-icon">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="var(--accent)"/>
+              <circle cx="12" cy="12" r="3" fill="var(--cyan)"/>
+            </svg>
+            <h1>AirScript</h1>
+          </div>
+          <div class="status-badges">
+            <span class="badge" id="cameraStatus">Camera: Starting...</span>
+            <span class="badge" id="ocrStatus">OCR: Loading Engine...</span>
+          </div>
+        </div>
+        <p class="subtitle">Pinch your index and thumb to write in the air. Pause for 1 second to translate.</p>
+      </header>
+
+      <!-- Bottom Panel (Text Output) -->
+      <div class="bottom-panel glass-panel">
+        <div class="panel-header">
+          <h2>Recognized Text</h2>
+          <button class="btn btn-clear" id="btnClear">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+            </svg>
+            Clear Board
+          </button>
+        </div>
+        
+        <div class="text-output" id="textOutput">
+          <span class="placeholder-text" style="color:#fbbf24">Model not trained. Click "Train Model" to start.</span>
+        </div>
+        
+        <div class="writing-indicator hidden" id="writingIndicator">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <span>Writing...</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="hands.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
